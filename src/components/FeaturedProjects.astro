@@ -1,0 +1,65 @@
+
+---
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../data/projects';
+
+const featuredProjects = projects.filter(
+  (project) => project.featured
+);
+---
+
+<section
+  id="featured-projects"
+  class="relative border-t border-white/5 bg-[#0E1420] py-24 sm:py-32"
+  aria-labelledby="featured-title"
+>
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <!-- Section heading -->
+    <div class="mb-14 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div>
+        <span class="font-mono text-xs tracking-[0.25em] text-cyan-400">
+          02 / SELECTED WORK
+        </span>
+
+        <h2
+          id="featured-title"
+          class="mt-5 text-4xl font-black tracking-tight text-white sm:text-5xl"
+        >
+          Featured
+          <span class="text-cyan-400">Projects.</span>
+        </h2>
+
+        <p class="mt-5 max-w-xl text-base leading-8 text-slate-400">
+          Pilihan proyek, eksperimen, dan karya digital
+          yang menjadi bagian dari perjalanan MainKode.
+        </p>
+      </div>
+
+      <a
+        href="/projects"
+        class="inline-flex w-fit items-center gap-3 rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-400 hover:text-cyan-400"
+      >
+        Lihat Semua Proyek
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <!-- Project grid -->
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {featuredProjects.map((project, index) => (
+        <ProjectCard project={project} index={index} />
+      ))}
+    </div>
+
+    <!-- Bottom note -->
+    <div class="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+      <span class="font-mono text-xs text-slate-500">
+        ALWAYS LEARNING. ALWAYS BUILDING.
+      </span>
+
+      <span class="font-mono text-xs text-cyan-400">
+        MORE PROJECTS COMING SOON ↗
+      </span>
+    </div>
+  </div>
+</section>
