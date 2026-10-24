@@ -1,11 +1,28 @@
----
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+---
+import '../styles/global.css';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MainKode | Developer Portfolio</title>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-white">
+    <main class="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
+      <span class="text-sm font-medium tracking-[0.3em] text-cyan-400">
+        NAFEKA ECOSYSTEM
+      </span>
+
+      <h1 class="text-5xl font-bold tracking-tight md:text-7xl">
+        MAIN<span class="text-cyan-400">KODE.</span>
+      </h1>
+
+      <p class="max-w-lg text-center text-slate-400">
+        Developer Portfolio & Project Showcase
+      </p>
+    </main>
+  </body>
+</html>
