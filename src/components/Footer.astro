@@ -1,0 +1,65 @@
+
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/10 bg-[#0B0F19]">
+  <div class="mx-auto max-w-7xl px-6 py-12 lg:px-10">
+    <div class="flex flex-col justify-between gap-10 md:flex-row">
+      <div class="max-w-sm">
+        <a href="/" class="text-2xl font-black tracking-tight">
+          MAIN<span class="text-cyan-400">KODE.</span>
+        </a>
+
+        <p class="mt-4 text-sm leading-7 text-slate-400">
+          Ruang untuk mengeksplorasi teknologi, membangun
+          proyek, dan mengubah ide menjadi karya digital.
+        </p>
+      </div>
+
+      <div>
+        <p class="mb-4 text-sm font-semibold text-white">
+          Jelajahi
+        </p>
+
+        <div class="flex flex-col gap-3 text-sm text-slate-400">
+          <a href="/" class="hover:text-cyan-400">Beranda</a>
+          <a href="/projects" class="hover:text-cyan-400">Proyek</a>
+          <a href="/about" class="hover:text-cyan-400">Tentang</a>
+          <a href="/contact" class="hover:text-cyan-400">Kontak</a>
+        </div>
+      </div>
+
+      <div>
+        <p class="mb-4 text-sm font-semibold text-white">
+          Ekosistem
+        </p>
+
+        <div class="flex flex-col gap-3 text-sm text-slate-400">
+          <a
+            href="https://nafeka.my.id/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-cyan-400"
+          >
+            Nafeka ↗
+          </a>
+
+          <a
+            href="https://github.com/MainKode-Indonesia"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-cyan-400"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 md:flex-row">
+      <p>© {year} MainKode. All rights reserved.</p>
+      <p>Part of Nafeka Ecosystem.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,196 @@
+
+<section
+  class="relative isolate overflow-hidden"
+  aria-labelledby="hero-title"
+>
+  <!-- Background decoration -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10"
+  >
+    <div
+      class="absolute -right-32 top-0 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"
+    ></div>
+
+    <div
+      class="absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-blue-600/10 blur-3xl"
+    ></div>
+
+    <div class="hero-grid absolute inset-0 opacity-30"></div>
+  </div>
+
+  <div
+    class="mx-auto grid min-h-[calc(100svh-80px)] max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-2 lg:px-10"
+  >
+    <!-- Left content -->
+    <div>
+      <div
+        class="mb-8 inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-4 py-2"
+      >
+        <span
+          class="h-2 w-2 rounded-full bg-cyan-400"
+          aria-hidden="true"
+        ></span>
+
+        <span class="text-xs font-medium tracking-widest text-cyan-300">
+          BUILDING DIGITAL EXPERIENCES
+        </span>
+      </div>
+
+      <h1
+        id="hero-title"
+        class="max-w-2xl text-5xl font-black leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-7xl"
+      >
+        Ideas into
+        <span
+          class="mt-2 block bg-gradient-to-r from-cyan-300 via-cyan-400 to-blue-500 bg-clip-text text-transparent"
+        >
+          Real Code.
+        </span>
+      </h1>
+
+      <p class="mt-8 max-w-xl text-base leading-8 text-slate-400 sm:text-lg">
+        Eksplorasi teknologi, eksperimen kreatif, dan proyek
+        digital yang terus berkembang. Di MainKode, setiap
+        baris kode adalah langkah untuk menciptakan sesuatu
+        yang bermakna.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4">
+        <a
+          href="/projects"
+          class="inline-flex min-h-12 items-center justify-center rounded-full bg-cyan-400 px-7 font-semibold text-slate-950 transition duration-300 hover:-translate-y-1 hover:bg-cyan-300"
+        >
+          Jelajahi Proyek
+          <span class="ml-2" aria-hidden="true">↗</span>
+        </a>
+
+        <a
+          href="/about"
+          class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-7 font-medium text-white transition duration-300 hover:border-cyan-400 hover:text-cyan-300"
+        >
+          Tentang MainKode
+        </a>
+      </div>
+
+      <div class="mt-16 flex items-center gap-4 border-t border-white/10 pt-6">
+        <span class="font-mono text-xs text-cyan-400">
+          01 / EXPLORE
+        </span>
+
+        <span class="h-px w-10 bg-white/20"></span>
+
+        <span class="font-mono text-xs text-slate-500">
+          SCROLL TO DISCOVER
+        </span>
+      </div>
+    </div>
+
+    <!-- Right visual -->
+    <div class="relative mx-auto w-full max-w-xl">
+      <div
+        aria-hidden="true"
+        class="absolute -inset-5 rounded-3xl bg-cyan-500/10 blur-3xl"
+      ></div>
+
+      <div
+        class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#141B2B] shadow-2xl shadow-black/30"
+      >
+        <!-- Terminal header -->
+        <div
+          class="flex items-center justify-between border-b border-white/10 bg-white/5 px-5 py-4"
+        >
+          <div class="flex gap-2" aria-hidden="true">
+            <span class="h-3 w-3 rounded-full bg-rose-400"></span>
+            <span class="h-3 w-3 rounded-full bg-amber-400"></span>
+            <span class="h-3 w-3 rounded-full bg-emerald-400"></span>
+          </div>
+
+          <span class="font-mono text-xs text-slate-400">
+            mainkode.ts
+          </span>
+
+          <span class="font-mono text-xs text-slate-500">
+            TS
+          </span>
+        </div>
+
+        <!-- Code preview -->
+        <div class="overflow-x-auto p-6 sm:p-8">
+          <div
+            class="min-w-[270px] space-y-3 font-mono text-xs leading-7 sm:text-sm"
+            aria-label="Cuplikan kode dekoratif tentang MainKode"
+          >
+            <div class="text-slate-500">
+              // Welcome to MainKode
+            </div>
+
+            <div>
+              <span class="text-purple-400">const</span>
+              <span class="text-cyan-300"> mainkode</span>
+              <span class="text-white"> = {"{"}</span>
+            </div>
+
+            <div class="pl-5">
+              <span class="text-slate-300">passion:</span>
+              <span class="text-amber-300"> "coding"</span>,
+            </div>
+
+            <div class="pl-5">
+              <span class="text-slate-300">mission:</span>
+              <span class="text-amber-300"> "build & explore"</span>,
+            </div>
+
+            <div class="pl-5">
+              <span class="text-slate-300">creativity:</span>
+              <span class="text-purple-300"> true</span>,
+            </div>
+
+            <div class="pl-5">
+              <span class="text-slate-300">status:</span>
+              <span class="text-emerald-400"> "creating"</span>
+            </div>
+
+            <div class="text-white">{"};"}</div>
+
+            <div class="pt-4 text-slate-500">
+              // Turning ideas into reality
+            </div>
+
+            <div>
+              <span class="text-cyan-300">mainkode</span>
+              <span class="text-white">.build();</span>
+              <span
+                class="terminal-cursor ml-1 inline-block h-4 w-2 translate-y-1 bg-cyan-400"
+                aria-hidden="true"
+              ></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terminal footer -->
+        <div
+          class="flex items-center justify-between border-t border-white/10 bg-black/20 px-5 py-3"
+        >
+          <span class="font-mono text-xs text-slate-500">
+            MAIN KODE / STUDIO
+          </span>
+
+          <span class="flex items-center gap-2 font-mono text-xs text-emerald-400">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            READY
+          </span>
+        </div>
+      </div>
+
+      <!-- Floating badge -->
+      <div
+        class="absolute -bottom-5 right-4 rounded-xl border border-white/10 bg-[#1C2638] px-5 py-3 shadow-xl sm:-right-5"
+      >
+        <span class="font-mono text-xs text-cyan-300">
+          &lt;/&gt; KEEP BUILDING
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
