@@ -31,7 +31,7 @@ export const projects: Project[] = [
       "Website portfolio dan showcase proyek digital yang dikembangkan menggunakan Astro.",
     technologies: ["Astro", "Tailwind CSS", "TypeScript"],
     featured: true,
-    status: "development",
+    status: "completed",
   },
   
 {
