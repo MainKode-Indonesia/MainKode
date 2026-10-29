@@ -1,12 +1,9 @@
-
 ---
-import ProjectCard from './ProjectCard.astro';
-import { getProjects } from '../lib/directus';
+import ProjectCard from "./ProjectCard.astro";
+import { getProjects } from "../lib/directus";
 
 const projects = await getProjects();
-const featuredProjects = projects.filter(
-  (project) => project.featured
-);
+const featuredProjects = projects.filter((project) => project.featured);
 ---
 
 <section
@@ -30,24 +27,18 @@ const featuredProjects = projects.filter(
         </h2>
 
         <p class="mt-5 max-w-xl text-base leading-8 text-slate-400">
-          Pilihan proyek, eksperimen, dan karya digital
-          yang menjadi bagian dari perjalanan MainKode.
+          Pilihan proyek, eksperimen, dan karya digital yang menjadi bagian dari
+          perjalanan MainKode.
         </p>
       </div>
-
-      <a
-        href="/projects"
-        class="inline-flex w-fit items-center gap-3 rounded-full border border-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:border-cyan-400/50 hover:text-cyan-400"
-      >
-        Lihat Semua Proyek
-        <span aria-hidden="true">↗</span>
-      </a>
     </div>
 
     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {featuredProjects.map((project, index) => (
-        <ProjectCard project={project} index={index} />
-      ))}
+      {
+        featuredProjects.map((project, index) => (
+          <ProjectCard project={project} index={index} />
+        ))
+      }
     </div>
 
     <div class="mt-14 flex flex-wrap items-center justify-between gap-4">
