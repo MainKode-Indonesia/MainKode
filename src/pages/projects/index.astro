@@ -1,59 +1,184 @@
-
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getProjects } from '../../lib/directus';
 
 const projects = await getProjects();
+const categories = ['Semua', ...new Set(projects.map((p) => p.category))];
+const completedCount = projects.filter((p) => p.status === 'completed').length;
+const devCount = projects.length - completedCount;
 ---
 
 <BaseLayout
   title="Projects | MainKode"
   description="Jelajahi semua proyek, eksperimen, dan karya digital MainKode."
 >
-  <section class="relative overflow-hidden py-24 sm:py-32">
+  <!-- Page Hero -->
+  <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute right-0 top-0 -z-10 h-96 w-96"
+      class="pointer-events-none absolute right-0 top-0 -z-10 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"
+    ></div>
+
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 opacity-25"
+      style="background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 48px 48px;"
     ></div>
 
     <div class="mx-auto max-w-7xl px-6 lg:px-10">
-      <div class="mb-16 max-w-3xl">
-        <span class="font-mono text-xs tracking-[0.25em] text-cyan-400">
-          01 / OUR WORK
-        </span>
+      <span class="font-mono text-xs tracking-[0.25em] text-cyan-400">
+        01 / SELECTED WORK
+      </span>
 
-        <h1 class="mt-6 text-5xl font-black tracking-tight text-white sm:text-6xl">
-          Selected
-          <span class="text-cyan-400">Works.</span>
-        </h1>
+      <h1 class="mt-8 max-w-4xl text-balance text-5xl font-black tracking-tight text-white sm:text-7xl">
+        Selected
+        <span class="text-cyan-400">Works.</span>
+      </h1>
 
-        <p class="mt-7 max-w-2xl text-lg leading-8 text-slate-400">
-          Kumpulan proyek digital, eksplorasi teknologi,
-          dan eksperimen kreatif yang dikembangkan
-          melalui MainKode.
-        </p>
+      <p class="mt-7 max-w-2xl text-lg leading-8 text-slate-400">
+        Kumpulan proyek digital, eksplorasi teknologi,
+        dan eksperimen kreatif yang dikembangkan
+        melalui MainKode.
+      </p>
+
+      <!-- Clean unboxed summary metrics -->
+      <div class="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/10 pt-8 text-sm">
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-mono text-2xl font-bold tabular-nums text-white">
+            {String(projects.length).padStart(2, '0')}
+          </span>
+          <span class="text-slate-400">Total Proyek</span>
+        </div>
+
+        <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
+
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-mono text-2xl font-bold tabular-nums text-emerald-400">
+            {String(completedCount).padStart(2, '0')}
+          </span>
+          <span class="text-slate-400">Completed</span>
+        </div>
+
+        <span aria-hidden="true" class="hidden h-4 w-px bg-white/15 sm:inline-block"></span>
+
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-mono text-2xl font-bold tabular-nums text-amber-300">
+            {String(devCount).padStart(2, '0')}
+          </span>
+          <span class="text-slate-400">In Development</span>
+        </div>
       </div>
+    </div>
+  </section>
 
-      <div class="mb-8 flex items-center justify-between border-b border-white/10 pb-4">
-        <span class="font-mono text-xs uppercase tracking-widest text-slate-400">
-          All Projects
-        </span>
+  <!-- Projects Catalog -->
+  <section class="bg-[#0E1420] py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <!-- Filter & Count Toolbar -->
+      <div class="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
+        <div
+          class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121926] p-1"
+          role="group"
+          aria-label="Filter kategori proyek"
+        >
+          {
+            categories.map((category, idx) => (
+              <button
+                type="button"
+                data-category-filter={category}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400',
+                  idx === 0
+                    ? 'bg-cyan-400 text-slate-950 font-semibold'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5',
+                ]}
+              >
+                {category}
+              </button>
+            ))
+          }
+        </div>
 
-        <span class="font-mono text-xs text-cyan-400">
-          {String(projects.length).padStart(2, '0')} Projects
-        </span>
+        <div class="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
+          <div
+            class="flex items-center gap-1 rounded-xl border border-white/10 bg-[#121926] p-1"
+            role="group"
+            aria-label="Filter status proyek"
+          >
+            <button
+              type="button"
+              data-status-filter="all"
+              aria-pressed="true"
+              class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+            >
+              Semua Status
+            </button>
+            <button
+              type="button"
+              data-status-filter="completed"
+              aria-pressed="false"
+              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+            >
+              Completed
+            </button>
+            <button
+              type="button"
+              data-status-filter="development"
+              aria-pressed="false"
+              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+            >
+              In Development
+            </button>
+          </div>
+
+          <span
+            id="projects-count"
+            class="font-mono text-xs tabular-nums text-cyan-400 whitespace-nowrap"
+          >
+            {String(projects.length).padStart(2, '0')} Projects
+          </span>
+        </div>
       </div>
 
       {
         projects.length > 0 ? (
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {projects.map((project, index) => (
-              <ProjectCard project={project} index={index} />
-            ))}
-          </div>
+          <>
+            <div id="projects-grid" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {projects.map((project, index) => (
+                <div
+                  data-project-item
+                  data-category={project.category}
+                  data-status={project.status}
+                  class="h-full"
+                >
+                  <ProjectCard project={project} index={index} />
+                </div>
+              ))}
+            </div>
+
+            <div
+              id="projects-empty-filter"
+              class="hidden rounded-2xl border border-white/10 bg-[#121926] px-6 py-14 text-center"
+            >
+              <h2 class="text-lg font-semibold text-white">
+                Tidak ada proyek yang sesuai filter
+              </h2>
+              <p class="mt-2 text-sm text-slate-400">
+                Coba pilih kategori atau status lain untuk melihat daftar proyek.
+              </p>
+              <button
+                id="reset-project-filters"
+                type="button"
+                class="mt-6 inline-flex items-center rounded-full border border-white/15 px-5 py-2.5 text-xs font-semibold text-white transition hover:border-cyan-400/50 hover:text-cyan-300"
+              >
+                Reset Filter
+              </button>
+            </div>
+          </>
         ) : (
-          <div class="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center">
+          <div class="rounded-2xl border border-white/10 bg-[#121926] px-6 py-14 text-center">
             <h2 class="text-xl font-semibold text-white">
               Belum ada proyek
             </h2>
@@ -67,3 +192,76 @@ const projects = await getProjects();
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const categoryButtons = document.querySelectorAll<HTMLButtonElement>('[data-category-filter]');
+  const statusButtons = document.querySelectorAll<HTMLButtonElement>('[data-status-filter]');
+  const projectItems = document.querySelectorAll<HTMLElement>('[data-project-item]');
+  const countLabel = document.querySelector<HTMLElement>('#projects-count');
+  const emptyState = document.querySelector<HTMLElement>('#projects-empty-filter');
+  const grid = document.querySelector<HTMLElement>('#projects-grid');
+  const resetButton = document.querySelector<HTMLButtonElement>('#reset-project-filters');
+
+  let activeCategory = 'Semua';
+  let activeStatus = 'all';
+
+  function updateFilters() {
+    let visibleCount = 0;
+
+    projectItems.forEach((item) => {
+      const itemCategory = item.dataset.category ?? '';
+      const itemStatus = item.dataset.status ?? '';
+      const matchesCategory = activeCategory === 'Semua' || itemCategory === activeCategory;
+      const matchesStatus = activeStatus === 'all' || itemStatus === activeStatus;
+      const visible = matchesCategory && matchesStatus;
+
+      item.classList.toggle('hidden', !visible);
+      if (visible) visibleCount += 1;
+    });
+
+    if (countLabel) {
+      countLabel.textContent = `${String(visibleCount).padStart(2, '0')} ${visibleCount === 1 ? 'Project' : 'Projects'}`;
+    }
+
+    if (emptyState && grid) {
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+      grid.classList.toggle('hidden', visibleCount === 0);
+    }
+
+    categoryButtons.forEach((btn) => {
+      const isSelected = btn.dataset.categoryFilter === activeCategory;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.className = isSelected
+        ? 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 bg-cyan-400 text-slate-950'
+        : 'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 text-slate-400 hover:text-white hover:bg-white/5';
+    });
+
+    statusButtons.forEach((btn) => {
+      const isSelected = btn.dataset.statusFilter === activeStatus;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.className = isSelected
+        ? 'rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400'
+        : 'rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400';
+    });
+  }
+
+  categoryButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.categoryFilter ?? 'Semua';
+      updateFilters();
+    });
+  });
+
+  statusButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeStatus = btn.dataset.statusFilter ?? 'all';
+      updateFilters();
+    });
+  });
+
+  resetButton?.addEventListener('click', () => {
+    activeCategory = 'Semua';
+    activeStatus = 'all';
+    updateFilters();
+  });
+</script>
