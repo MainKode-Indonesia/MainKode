@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import ShareButtons from "../../components/ShareButtons.astro";
 import {
   getPublishedProjectBySlug,
   getPublishedProjects,
@@ -36,20 +37,52 @@ if (project?.demoUrl) {
   }
 }
 
-const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const forwardedProto = Astro.request.headers
+  .get("x-forwarded-proto")
+  ?.split(",")[0]
+  ?.trim();
+const forwardedHost =
+  Astro.request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+  Astro.request.headers.get("host")?.trim();
+const siteOrigin =
+  forwardedHost &&
+  !forwardedHost.startsWith("localhost") &&
+  !forwardedHost.startsWith("127.0.0.1")
+    ? `${forwardedProto || "https"}://${forwardedHost}`
+    : Astro.site?.origin ?? Astro.url.origin;
+
+function buildExcerpt(text: string, maxLength = 160): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  const sliced = normalized.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
+const projectExcerpt = project ? buildExcerpt(project.description) : "";
+const shareUrl = project
+  ? new URL(`/project/${project.slug}`, siteOrigin).href
+  : siteOrigin;
+
+const resolvedCoverMeta =
+  ogCoverSrc.startsWith("http://") || ogCoverSrc.startsWith("https://")
+    ? ogCoverSrc
+    : new URL(
+        ogCoverSrc.startsWith("/") ? ogCoverSrc : `/${ogCoverSrc}`,
+        siteOrigin,
+      ).href;
+
 const projectStructuredData = project
   ? {
       "@context": "https://schema.org",
       "@type": "SoftwareSourceCode",
       name: project.title,
-      description: project.description,
-      url: new URL(`/project/${project.slug}`, siteOrigin).href,
-      image: new URL(
-        ogCoverSrc.startsWith("/") ? ogCoverSrc : `/${ogCoverSrc}`,
-        siteOrigin,
-      ).href,
+      description: projectExcerpt,
+      url: shareUrl,
+      image: resolvedCoverMeta,
       programmingLanguage: project.technologies,
       codeRepository: project.githubUrl,
+      dateModified: project.updatedAt,
       author: {
         "@type": "Organization",
         name: "MainKode",
@@ -60,22 +93,23 @@ const projectStructuredData = project
 ---
 
 <BaseLayout
-  title={
-    project
-      ? `${project.title} — ${project.category} | MainKode`
-      : "Proyek Tidak Ditemukan | MainKode"
-  }
+  title={project ? project.title : "Proyek Tidak Ditemukan | MainKode"}
+  ogTitle={project ? project.title : "Proyek Tidak Ditemukan | MainKode"}
   description={
     project
-      ? project.description
+      ? projectExcerpt
+      : "Proyek yang kamu cari tidak ditemukan atau belum dipublikasikan."
+  }
+  ogDescription={
+    project
+      ? projectExcerpt
       : "Proyek yang kamu cari tidak ditemukan atau belum dipublikasikan."
   }
   image={project ? ogCoverSrc : "/og-image.png"}
-  imageAlt={
-    project ? `Cover proyek ${project.title} — ${project.category}` : "MainKode"
-  }
+  imageAlt={project ? project.title : "MainKode"}
   type={project ? "article" : "website"}
   tags={project?.technologies ?? []}
+  modifiedTime={project?.updatedAt}
   noindex={!project}
   structuredData={projectStructuredData}
 >
@@ -321,7 +355,7 @@ const projectStructuredData = project
               </div>
             </div>
 
-            <aside>
+            <aside class="space-y-6">
               <div
                 class="overflow-hidden rounded-2xl border border-white/10 bg-[#121926]"
               >
@@ -375,6 +409,12 @@ const projectStructuredData = project
                   </div>
                 </div>
               </div>
+
+              <ShareButtons
+                title={project.title}
+                excerpt={projectExcerpt}
+                shareUrl={shareUrl}
+              />
             </aside>
           </div>
         </section>

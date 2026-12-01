@@ -11,6 +11,7 @@ export interface Project {
   demoUrl?: string;
   githubUrl?: string;
   authorId?: string;
+  updatedAt?: string;
 }
 
 export const PROJECT_CONSTRAINTS = {

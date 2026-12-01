@@ -52,6 +52,10 @@ function mapDocToProject(data: DocumentData): Project {
     githubUrl:
       typeof data.githubUrl === 'string' && data.githubUrl ? data.githubUrl : undefined,
     authorId: typeof data.authorId === 'string' ? data.authorId : undefined,
+    updatedAt:
+      data.updatedAt && typeof (data.updatedAt as { toDate?: () => Date }).toDate === 'function'
+        ? (data.updatedAt as { toDate: () => Date }).toDate().toISOString()
+        : undefined,
   };
 }
 
