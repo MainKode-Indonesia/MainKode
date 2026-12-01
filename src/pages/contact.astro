@@ -19,11 +19,23 @@ const socialLinks = [
   },
 ];
 
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact | MainKode',
+  url: new URL('/contact', siteOrigin).href,
+  description:
+    'Hubungi MainKode untuk diskusi teknologi, pengembangan website, eksperimen kreatif, dan kolaborasi.',
+};
 ---
 
 <BaseLayout
   title="Contact | MainKode"
-  description="Hubungi MainKode untuk diskusi, kolaborasi, dan eksplorasi proyek digital."
+  description="Hubungi MainKode untuk diskusi teknologi, pengembangan website, eksperimen kreatif, dan peluang kolaborasi digital."
+  image="/og-image.png"
+  imageAlt="Contact MainKode — Let's build something great"
+  structuredData={contactSchema}
 >
   <!-- Page Hero -->
   <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">

@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A digital portfolio project showcased on MainKode and managed via /admin.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique identifier used as the document ID and route slug.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the project.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Project category (e.g., Web Development, Company Profile).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the project.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "coverUrl": {
+          "type": "string",
+          "description": "URL or public path to the project cover image.",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "technologies": {
+          "type": "array",
+          "description": "List of technologies used (max 15 items)."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is featured on the homepage."
+        },
+        "status": {
+          "type": "string",
+          "description": "CMS publication visibility status.",
+          "enum": ["draft", "published"]
+        },
+        "developmentStatus": {
+          "type": "string",
+          "description": "Lifecycle status of project engineering.",
+          "enum": ["development", "completed"]
+        },
+        "demoUrl": {
+          "type": "string",
+          "description": "Optional live demo URL.",
+          "maxLength": 500
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "Optional GitHub repository URL.",
+          "maxLength": 500
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the admin user who created the project.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "category",
+        "description",
+        "coverUrl",
+        "technologies",
+        "featured",
+        "status",
+        "developmentStatus",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator metadata record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrator role identifier.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was recorded."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects displayed publicly when published and managed by verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role registry keyed by Firebase Auth UID."
+    }
+  }
+}

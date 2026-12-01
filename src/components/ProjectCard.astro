@@ -10,7 +10,7 @@ const { project, index = 0 } = Astro.props;
 
 const number = String(index + 1).padStart(2, "0");
 const isCompleted = project.status === "completed";
-const variant = index % 3;
+const coverSrc = project.coverUrl || "";
 
 let previewHost = `mainkode.id/${project.slug}`;
 if (project.demoUrl) {
@@ -25,154 +25,57 @@ if (project.demoUrl) {
 <article
   class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121926] transition-[border-color,background-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:border-cyan-400/35 hover:bg-[#151E2E] hover:shadow-2xl hover:shadow-black/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 >
-  <!-- Top architectural preview stage -->
+  <!-- Top Cover Image Stage -->
   <a
     href={`/project/${project.slug}`}
     aria-label={`Lihat detail proyek ${project.title}`}
     class="relative block aspect-[16/10] w-full overflow-hidden border-b border-white/8 bg-[#0D131F] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan-400"
   >
-    <!-- Subtle architectural grid -->
+    <!-- Fallback architectural backdrop (shown behind/if image fails) -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 opacity-45"
+      class="absolute inset-0 flex flex-col items-center justify-center bg-[#0D131F]"
       style="background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 28px 28px;"
-    ></div>
-
-    <!-- Measured top-right luminance -->
-    <div
-      aria-hidden="true"
-      class="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgba(34,211,238,0.12),transparent_55%)] transition-opacity duration-200 group-hover:opacity-100 opacity-75"
-    ></div>
-
-    <!-- Cropped UI showcase frame -->
-    <div
-      aria-hidden="true"
-      class="absolute inset-x-5 top-5 -bottom-2 flex flex-col overflow-hidden rounded-t-xl border border-b-0 border-white/12 bg-[#141D2E]/95 shadow-2xl shadow-black/50 transition-transform duration-200 ease-out group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
     >
-      <!-- Minimalist browser chrome -->
-      <div class="flex items-center justify-between border-b border-white/8 bg-white/[0.025] px-3.5 py-2">
-        <div class="flex items-center gap-1.5">
-          <span class="h-1.5 w-1.5 rounded-full bg-white/20"></span>
-          <span class="h-1.5 w-1.5 rounded-full bg-white/15"></span>
-          <span class="h-1.5 w-1.5 rounded-full bg-white/10"></span>
-        </div>
-
-        <span class="max-w-[170px] truncate font-mono text-[10px] tracking-tight text-slate-400">
-          {previewHost}
-        </span>
-
-        <span class="font-mono text-[10px] tabular-nums text-cyan-400/80">
-          {number}
-        </span>
-      </div>
-
-      <!-- Domain-varied UI composition -->
-      {
-        variant === 0 && (
-          <div class="grid flex-1 grid-cols-12 gap-3 p-4">
-            <div class="col-span-7 flex flex-col justify-between">
-              <div class="space-y-2">
-                <div class="h-1.5 w-12 rounded-full bg-cyan-400/50"></div>
-                <div class="h-3 w-4/5 rounded bg-white/85"></div>
-                <div class="h-3 w-3/5 rounded bg-white/60"></div>
-                <div class="pt-1 space-y-1.5">
-                  <div class="h-1.5 w-full rounded bg-slate-500/35"></div>
-                  <div class="h-1.5 w-5/6 rounded bg-slate-500/25"></div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 pt-3">
-                <div class="h-5 w-16 rounded-md bg-cyan-400/80"></div>
-                <div class="h-5 w-14 rounded-md border border-white/15"></div>
-              </div>
-            </div>
-
-            <div class="col-span-5 flex flex-col gap-2">
-              <div class="flex-1 rounded-lg border border-white/10 bg-gradient-to-br from-cyan-400/12 via-slate-800/40 to-transparent p-2.5">
-                <div class="h-full w-full rounded border border-dashed border-white/10"></div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div class="h-6 rounded border border-white/8 bg-white/[0.03]"></div>
-                <div class="h-6 rounded border border-white/8 bg-white/[0.03]"></div>
-              </div>
-            </div>
-          </div>
-        )
-      }
-
-      {
-        variant === 1 && (
-          <div class="flex flex-1 flex-col justify-between p-4">
-            <div class="flex items-center justify-between border-b border-white/8 pb-2.5">
-              <div class="flex items-center gap-2">
-                <div class="h-2.5 w-2.5 rounded-sm bg-cyan-400/80"></div>
-                <div class="h-2 w-20 rounded bg-white/75"></div>
-              </div>
-              <div class="flex gap-2">
-                <div class="h-1.5 w-8 rounded bg-slate-500/40"></div>
-                <div class="h-1.5 w-8 rounded bg-slate-500/40"></div>
-              </div>
-            </div>
-
-            <div class="my-3 grid grid-cols-3 gap-2.5">
-              <div class="rounded-lg border border-white/10 bg-white/[0.03] p-2.5 space-y-2">
-                <div class="h-1.5 w-6 rounded bg-cyan-400/60"></div>
-                <div class="h-2 w-full rounded bg-white/70"></div>
-                <div class="h-1.5 w-4/5 rounded bg-slate-500/30"></div>
-              </div>
-              <div class="rounded-lg border border-cyan-400/25 bg-cyan-400/[0.05] p-2.5 space-y-2">
-                <div class="h-1.5 w-6 rounded bg-cyan-400/80"></div>
-                <div class="h-2 w-full rounded bg-white/85"></div>
-                <div class="h-1.5 w-4/5 rounded bg-slate-400/35"></div>
-              </div>
-              <div class="rounded-lg border border-white/10 bg-white/[0.03] p-2.5 space-y-2">
-                <div class="h-1.5 w-6 rounded bg-cyan-400/60"></div>
-                <div class="h-2 w-full rounded bg-white/70"></div>
-                <div class="h-1.5 w-4/5 rounded bg-slate-500/30"></div>
-              </div>
-            </div>
-
-            <div class="h-2 w-1/3 rounded bg-slate-500/25"></div>
-          </div>
-        )
-      }
-
-      {
-        variant === 2 && (
-          <div class="grid flex-1 grid-cols-12 gap-3 p-4">
-            <div class="col-span-4 flex flex-col gap-2 border-r border-white/8 pr-3">
-              <div class="h-2 w-12 rounded bg-cyan-400/70"></div>
-              <div class="mt-1 space-y-2">
-                <div class="h-1.5 w-full rounded bg-white/50"></div>
-                <div class="h-1.5 w-4/5 rounded bg-slate-500/35"></div>
-                <div class="h-1.5 w-5/6 rounded bg-slate-500/35"></div>
-                <div class="h-1.5 w-3/4 rounded bg-slate-500/25"></div>
-              </div>
-            </div>
-
-            <div class="col-span-8 flex flex-col justify-between pl-1">
-              <div class="space-y-2">
-                <div class="h-3 w-5/6 rounded bg-white/85"></div>
-                <div class="h-1.5 w-1/2 rounded bg-cyan-400/50"></div>
-                <div class="pt-2 space-y-1.5">
-                  <div class="h-1.5 w-full rounded bg-slate-400/30"></div>
-                  <div class="h-1.5 w-full rounded bg-slate-400/30"></div>
-                  <div class="h-1.5 w-4/5 rounded bg-slate-400/25"></div>
-                </div>
-              </div>
-              <div class="rounded-md border border-white/8 bg-[#0D131F]/80 p-2">
-                <div class="h-1.5 w-2/3 rounded bg-cyan-300/45"></div>
-              </div>
-            </div>
-          </div>
-        )
-      }
+      <span class="font-mono text-xs tracking-widest text-slate-500">
+        {project.title}
+      </span>
     </div>
 
-    <!-- Soft bottom vignette into card body -->
+    <!-- Project Cover Image -->
+    {
+      coverSrc && (
+        <img
+          src={coverSrc}
+          alt={`Cover proyek ${project.title}`}
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'"
+          class="relative z-10 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      )
+    }
+
+    <!-- Measured contrast scrim -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#121926] to-transparent"
+      class="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#121926] via-[#121926]/20 to-black/25"
     ></div>
+
+    <!-- Top overlay bar -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-4 top-3.5 z-30 flex items-center justify-between gap-2"
+    >
+      <span class="rounded-md border border-white/15 bg-[#0B0F19]/80 px-2 py-1 font-mono text-[11px] tabular-nums text-cyan-300 backdrop-blur-md">
+        {number}
+      </span>
+
+      <span class="max-w-[190px] truncate rounded-md border border-white/15 bg-[#0B0F19]/80 px-2.5 py-1 font-mono text-[10px] tracking-tight text-slate-200 backdrop-blur-md">
+        {previewHost}
+      </span>
+    </div>
   </a>
 
   <!-- Card Body -->

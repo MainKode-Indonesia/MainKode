@@ -46,11 +46,23 @@ const techStack = [
   { name: 'Nginx', icon: 'nginx' },
 ];
 
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About MainKode | Developer & Creative Technology',
+  url: new URL('/about', siteOrigin).href,
+  description:
+    'Kenali MainKode, ruang pengembangan proyek, eksplorasi teknologi, dan kreativitas digital dalam ekosistem Nafeka.',
+};
 ---
 
 <BaseLayout
   title="About MainKode | Developer & Creative Technology"
-  description="Kenali MainKode, ruang pengembangan proyek, eksplorasi teknologi, dan kreativitas digital dalam ekosistem Nafeka."
+  description="Kenali filosofi Build, Explore, Create serta teknologi di balik karya digital MainKode dalam ekosistem Nafeka."
+  image="/og-image.png"
+  imageAlt="About MainKode — More than just code"
+  structuredData={aboutSchema}
 >
   <!-- Hero -->
   <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">

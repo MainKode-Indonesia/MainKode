@@ -1,14 +1,30 @@
-
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
 
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: 'MainKode — Developer Portfolio & Project Showcase',
+  url: siteOrigin,
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'MainKode',
+    description:
+      'Ruang rekayasa perangkat lunak, eksplorasi teknologi web, dan showcase proyek digital dalam ekosistem Nafeka.',
+    url: siteOrigin,
+  },
+};
 ---
 
 <BaseLayout
   title="MainKode | Developer Portfolio & Project Showcase"
-  description="Eksplorasi teknologi, pengembangan website, dan showcase proyek digital MainKode."
+  description="Eksplorasi teknologi web modern, rekayasa perangkat lunak, dan showcase proyek digital MainKode dalam ekosistem Nafeka."
+  image="/og-image.png"
+  imageAlt="MainKode — Ideas into Real Code"
+  structuredData={homeSchema}
 >
   <Hero />
   <FeaturedProjects />

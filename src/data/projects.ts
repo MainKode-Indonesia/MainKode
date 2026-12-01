@@ -1,48 +1,25 @@
-
 export interface Project {
   slug: string;
   title: string;
   category: string;
   description: string;
+  coverUrl: string;
   technologies: string[];
   featured: boolean;
-  status: "development" | "completed";
+  status: 'development' | 'completed';
+  cmsStatus?: 'draft' | 'published';
   demoUrl?: string;
   githubUrl?: string;
+  authorId?: string;
 }
 
-export const projects: Project[] = [
-  {
-    slug: "nafeka-website",
-    title: "Nafeka Website",
-    category: "Company Profile",
-    description:
-      "Website company profile Nafeka yang menampilkan identitas, layanan, dan ekosistem digital.",
-    technologies: ["HTML", "CSS", "JavaScript", "Nginx"],
-    featured: true,
-    status: "completed",
-    demoUrl: "https://nafeka.my.id/",
-  },
-  {
-    slug: "mainkode-platform",
-    title: "MainKode Platform",
-    category: "Web Development",
-    description:
-      "Website portfolio dan showcase proyek digital yang dikembangkan menggunakan Astro.",
-    technologies: ["Astro", "Tailwind CSS", "TypeScript"],
-    featured: true,
-    status: "completed",
-  },
-  
-{
-  slug: "katakode",
-  title: "KataKode",
-  category: "Blog & Publishing Platform",
-  description:
-    "Platform blog untuk berbagi cerita, tutorial, pengalaman pengembangan, dan wawasan seputar dunia pemrograman serta teknologi.",
-  technologies: ["Astro", "Tailwind CSS"],
-  featured: true,
-  status: "development",
-}
-
-];
+export const PROJECT_CONSTRAINTS = {
+  SLUG_PATTERN: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  MAX_SLUG_LENGTH: 100,
+  MAX_TITLE_LENGTH: 120,
+  MAX_CATEGORY_LENGTH: 80,
+  MAX_DESCRIPTION_LENGTH: 2000,
+  MAX_COVER_URL_LENGTH: 1000,
+  MAX_URL_LENGTH: 500,
+  MAX_TECHNOLOGIES: 15,
+} as const;

@@ -1,4 +1,3 @@
-
 ---
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
@@ -7,14 +6,66 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  tags?: string[];
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title = 'MainKode | Developer Portfolio & Project Showcase',
-  description = 'Jelajahi proyek, eksperimen teknologi, dan karya digital MainKode dalam ekosistem Nafeka.',
+  description = 'Jelajahi proyek digital, eksplorasi teknologi web modern, dan karya rekayasa perangkat lunak MainKode dalam ekosistem Nafeka.',
+  image = '/og-image.png',
+  imageAlt = 'MainKode — Ideas into Real Code',
+  type = 'website',
+  tags = [],
+  noindex = false,
+  structuredData,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, siteOrigin);
+const resolvedImage = image.startsWith('http://') || image.startsWith('https://')
+  ? image
+  : new URL(image.startsWith('/') ? image : `/${image}`, siteOrigin).href;
+
+const imageType = resolvedImage.endsWith('.png')
+  ? 'image/png'
+  : resolvedImage.endsWith('.webp')
+    ? 'image/webp'
+    : 'image/jpeg';
+
+const defaultGraph: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'MainKode',
+    alternateName: 'MainKode Indonesia',
+    url: siteOrigin,
+    description:
+      'Developer portfolio, creative engineering, dan showcase proyek digital MainKode dalam ekosistem Nafeka.',
+    inLanguage: 'id-ID',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'MainKode',
+    url: siteOrigin,
+    logo: new URL('/favicon.svg', siteOrigin).href,
+    email: 'mainkode4@gmail.com',
+    sameAs: ['https://github.com/MainKode-Indonesia', 'https://nafeka.my.id/'],
+  },
+];
+
+const extraSchemas = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
+
+const allSchemas = [...defaultGraph, ...extraSchemas];
 ---
 
 <!doctype html>
@@ -22,45 +73,54 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<meta name="theme-color" content="#0B0F19" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#0B0F19" />
+    <meta name="color-scheme" content="dark" />
+
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="MainKode" />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
     <link rel="canonical" href={canonical.href} />
 
-    <meta property="og:type" content="website" />
-<meta property="og:site_name" content="MainKode" />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:url" content={canonical.href} />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
+    <!-- Open Graph -->
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="MainKode" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={resolvedImage} />
+    <meta property="og:image:secure_url" content={resolvedImage} />
+    <meta property="og:image:type" content={imageType} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {
+      type === 'article' &&
+        tags.map((tag) => <meta property="article:tag" content={tag} />)
+    }
 
-<meta
-  property="og:image"
-  content={new URL('/og-image.png', Astro.site).href}
-/>
-<meta
-  property="og:image:width"
-  content="1200"
-/>
-<meta
-  property="og:image:height"
-  content="630"
-/>
-<meta
-  property="og:image:alt"
-  content="MainKode - Ideas into Real Code"/>
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
-<meta
-  name="twitter:card"
-  content="summary_large_image"
-/>
-<meta
-  name="twitter:image"
-  content={new URL('/og-image.png', Astro.site).href}
-/>
-
+    <!-- Schema.org JSON-LD -->
+    {
+      allSchemas.map((schema) => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(schema)}
+        />
+      ))
+    }
   </head>
 
   <body class="flex min-h-screen flex-col bg-[#0B0F19] font-sans text-slate-100 antialiased">

@@ -1,17 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { getProjects } from '../../lib/directus';
+import { getPublishedProjects } from '../../lib/projects';
 
-const projects = await getProjects();
+const projects = await getPublishedProjects();
 const categories = ['Semua', ...new Set(projects.map((p) => p.category))];
 const completedCount = projects.filter((p) => p.status === 'completed').length;
 const devCount = projects.length - completedCount;
+
+const siteOrigin = Astro.site?.origin ?? Astro.url.origin;
+const projectsSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Selected Works | MainKode',
+  description:
+    'Kumpulan proyek digital, aplikasi web, dan eksperimen teknologi yang dikembangkan melalui MainKode.',
+  url: new URL('/projects', siteOrigin).href,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: new URL(`/project/${project.slug}`, siteOrigin).href,
+      name: project.title,
+    })),
+  },
+};
 ---
 
 <BaseLayout
-  title="Projects | MainKode"
-  description="Jelajahi semua proyek, eksperimen, dan karya digital MainKode."
+  title="Projects | MainKode — Showcase Proyek Digital & Web Engineering"
+  description="Jelajahi kumpulan proyek web, platform digital, dan eksperimen teknologi modern yang dikembangkan oleh MainKode."
+  image="/og-image.png"
+  imageAlt="MainKode Selected Works — Daftar Proyek Digital"
+  structuredData={projectsSchema}
 >
   <!-- Page Hero -->
   <section class="relative isolate overflow-hidden border-b border-white/10 py-24 sm:py-32">
@@ -75,76 +98,76 @@ const devCount = projects.length - completedCount;
   <!-- Projects Catalog -->
   <section class="bg-[#0E1420] py-20 sm:py-28">
     <div class="mx-auto max-w-7xl px-6 lg:px-10">
-      <!-- Filter & Count Toolbar -->
-      <div class="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
-        <div
-          class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121926] p-1"
-          role="group"
-          aria-label="Filter kategori proyek"
-        >
-          {
-            categories.map((category, idx) => (
-              <button
-                type="button"
-                data-category-filter={category}
-                aria-pressed={idx === 0 ? 'true' : 'false'}
-                class:list={[
-                  'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400',
-                  idx === 0
-                    ? 'bg-cyan-400 text-slate-950 font-semibold'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5',
-                ]}
-              >
-                {category}
-              </button>
-            ))
-          }
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-          <div
-            class="flex items-center gap-1 rounded-xl border border-white/10 bg-[#121926] p-1"
-            role="group"
-            aria-label="Filter status proyek"
-          >
-            <button
-              type="button"
-              data-status-filter="all"
-              aria-pressed="true"
-              class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
-            >
-              Semua Status
-            </button>
-            <button
-              type="button"
-              data-status-filter="completed"
-              aria-pressed="false"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
-            >
-              Completed
-            </button>
-            <button
-              type="button"
-              data-status-filter="development"
-              aria-pressed="false"
-              class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
-            >
-              In Development
-            </button>
-          </div>
-
-          <span
-            id="projects-count"
-            class="font-mono text-xs tabular-nums text-cyan-400 whitespace-nowrap"
-          >
-            {String(projects.length).padStart(2, '0')} Projects
-          </span>
-        </div>
-      </div>
-
       {
         projects.length > 0 ? (
           <>
+            <!-- Filter & Count Toolbar -->
+            <div class="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center">
+              <div
+                class="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#121926] p-1"
+                role="group"
+                aria-label="Filter kategori proyek"
+              >
+                {
+                  categories.map((category, idx) => (
+                    <button
+                      type="button"
+                      data-category-filter={category}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      class:list={[
+                        'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400',
+                        idx === 0
+                          ? 'bg-cyan-400 text-slate-950 font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-white/5',
+                      ]}
+                    >
+                      {category}
+                    </button>
+                  ))
+                }
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
+                <div
+                  class="flex items-center gap-1 rounded-xl border border-white/10 bg-[#121926] p-1"
+                  role="group"
+                  aria-label="Filter status proyek"
+                >
+                  <button
+                    type="button"
+                    data-status-filter="all"
+                    aria-pressed="true"
+                    class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  >
+                    Semua Status
+                  </button>
+                  <button
+                    type="button"
+                    data-status-filter="completed"
+                    aria-pressed="false"
+                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  >
+                    Completed
+                  </button>
+                  <button
+                    type="button"
+                    data-status-filter="development"
+                    aria-pressed="false"
+                    class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-150 hover:bg-white/5 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  >
+                    In Development
+                  </button>
+                </div>
+
+                <span
+                  id="projects-count"
+                  class="font-mono text-xs tabular-nums text-cyan-400 whitespace-nowrap"
+                >
+                  {String(projects.length).padStart(2, '0')} Projects
+                </span>
+              </div>
+            </div>
+
             <div id="projects-grid" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {projects.map((project, index) => (
                 <div

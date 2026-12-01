@@ -1,8 +1,8 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
-import { getProjects } from "../lib/directus";
+import { getPublishedProjects } from "../lib/projects";
 
-const projects = await getProjects();
+const projects = await getPublishedProjects();
 const featuredProjects = projects.filter((project) => project.featured);
 ---
 
@@ -33,13 +33,24 @@ const featuredProjects = projects.filter((project) => project.featured);
       </div>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {
-        featuredProjects.map((project, index) => (
-          <ProjectCard project={project} index={index} />
-        ))
-      }
-    </div>
+    {
+      featuredProjects.length > 0 ? (
+        <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {featuredProjects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-2xl border border-white/10 bg-[#121926] px-6 py-14 text-center">
+          <h3 class="text-lg font-semibold text-white">
+            Belum ada proyek unggulan
+          </h3>
+          <p class="mt-2 text-sm text-slate-400">
+            Proyek yang dipublikasikan melalui panel admin akan tampil di sini.
+          </p>
+        </div>
+      )
+    }
 
     <div class="mt-14 flex flex-wrap items-center justify-between gap-4">
       <span class="font-mono text-xs text-slate-500">

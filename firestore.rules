@@ -1,0 +1,181 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'mainkode4@gmail.com',
+          'codeversetechno@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'slug',
+        'title',
+        'category',
+        'description',
+        'coverUrl',
+        'technologies',
+        'featured',
+        'status',
+        'developmentStatus',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slug',
+        'title',
+        'category',
+        'description',
+        'coverUrl',
+        'technologies',
+        'featured',
+        'status',
+        'developmentStatus',
+        'demoUrl',
+        'githubUrl',
+        'authorId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.slug is string
+      && data.slug.size() >= 1
+      && data.slug.size() <= 100
+      && data.slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$')
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && data.category is string
+      && data.category.size() >= 1
+      && data.category.size() <= 80
+      && data.description is string
+      && data.description.size() >= 1
+      && data.description.size() <= 2000
+      && data.coverUrl is string
+      && data.coverUrl.size() >= 1
+      && data.coverUrl.size() <= 1000
+      && data.technologies is list
+      && data.technologies.size() <= 15
+      && (data.technologies.size() == 0 || data.technologies[0] is string)
+      && data.featured is bool
+      && data.status in ['draft', 'published']
+      && data.developmentStatus in ['development', 'completed']
+      && (!('demoUrl' in data) || (data.demoUrl is string && data.demoUrl.size() <= 500))
+      && (!('githubUrl' in data) || (data.githubUrl is string && data.githubUrl.size() <= 500))
+      && data.authorId is string
+      && data.authorId.size() >= 1
+      && data.authorId.size() <= 128
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Projects Collection
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        resource == null || existing().status == 'published' || isAdmin()
+      );
+
+      // Avoid get()/exists() inside allow list (Cost-Optimization Clause)
+      allow list: if isBootstrapAdmin()
+        || existing().status == 'published'
+        || (isVerifiedUser() && existing().authorId == request.auth.uid);
+
+      allow create: if isValidId(projectId)
+        && isAdmin()
+        && isValidProject(incoming())
+        && incoming().slug == projectId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(projectId)
+        && isAdmin()
+        && isValidProject(incoming())
+        && incoming().slug == existing().slug
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'description',
+          'coverUrl',
+          'technologies',
+          'featured',
+          'status',
+          'developmentStatus',
+          'demoUrl',
+          'githubUrl',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Admins Registry (PII-isolated: only readable by the admin themselves or bootstrap admin)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (
+        request.auth.uid == adminId || isBootstrapAdmin()
+      );
+      allow list: if false;
+      allow create: if isValidId(adminId)
+        && isBootstrapAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Startup Connectivity Check
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}
