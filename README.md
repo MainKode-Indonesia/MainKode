@@ -3,11 +3,12 @@
 # MAIN<span style="color:#22d3ee">KODE.</span>
 
 **Ideas into Real Code.**  
-*Developer Portfolio, Creative Engineering & Project Showcase — Part of the [Nafeka Ecosystem](https://nafeka.my.id/).*
+*Developer Portfolio, Creative Engineering & Project Showcase — Bagian dari [Ekosistem Nafeka](https://nafeka.my.id/).*
 
 [![Astro](https://img.shields.io/badge/Astro-7.4.1-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Firebase](https://img.shields.io/badge/Firebase-Firestore_%26_Auth-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522.0.0-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
 [Live Website](https://mainkode.nafeka.my.id/) · [GitHub Organization](https://github.com/MainKode-Indonesia) · [Nafeka Ecosystem](https://nafeka.my.id/)
@@ -16,152 +17,212 @@
 
 ---
 
-## Overview
+## Ringkasan
 
-**MainKode** is a fast, dark-themed developer portfolio and project showcase built with **Astro**, **Tailwind CSS v4**, and **TypeScript**. Designed with a clean architectural aesthetic, it highlights digital products, technical explorations, and full project details powered by an optional **Directus CMS** integration with an automatic local data fallback.
+**MainKode** adalah platform portofolio developer dan *project showcase* bertema gelap modern yang dibangun menggunakan **Astro (SSR dengan `@astrojs/node`)**, **Tailwind CSS v4**, **TypeScript**, serta **Firebase (Cloud Firestore & Firebase Authentication)**.
+
+Seluruh data proyek dikelola langsung melalui panel admin terproteksi di `/admin`, lengkap dengan sistem upload gambar cover, pratinjau kartu proyek (*live preview*), validasi Firestore Security Rules, optimasi SEO & Open Graph dinamis untuk setiap proyek, serta tombol berbagi ke berbagai media sosial.
 
 ---
 
-## Key Features
+## Fitur Lengkap
 
-- **Architectural Project Cards** — Custom cropped browser-preview frames, project numbering, concise summaries, status indicators, and compact technology stack tags.
-- **Interactive Project Catalog (`/projects`)** — Real-time client-side filtering by **category** and **development status** (`Completed` / `In Development`) with live counters and empty-state recovery.
-- **Dedicated Project Detail Pages (`/project/[slug]`)** — Static-generated showcase pages featuring visual preview frames, project specifications, live demo / source links, and related project recommendations.
-- **Directus CMS + Resilient Local Fallback** — Fetches published projects dynamically from Directus when configured, and seamlessly falls back to local typed data in `src/data/projects.ts` if CMS credentials are unset or unreachable.
-- **Studio Approach & Stack (`/about`)** — Presents MainKode's core workflow (**Build · Explore · Create**), technology stack, and connection to the Nafeka ecosystem.
-- **SEO & Accessibility Ready** — Canonical URLs, Open Graph / Twitter metadata, automated XML sitemap via `@astrojs/sitemap`, semantic landmarks, keyboard `focus-visible` states, and `prefers-reduced-motion` support.
+### 1. Halaman Publik & Showcase
+- **Beranda (`/`)** — Menampilkan bagian hero utama (*Ideas into Real Code*) dan daftar **Featured Projects** yang diambil langsung dari Firestore untuk proyek berstatus `published` dan `featured`.
+- **Katalog Proyek Interaktif (`/projects`)** — Menampilkan seluruh proyek terpublikasi dengan fitur filter *real-time* di sisi klien berdasarkan **Kategori** dan **Status Pengembangan** (`Completed` / `In Development`), lengkap dengan penghitung jumlah proyek dan reset filter saat hasil kosong.
+- **Halaman Detail Proyek (`/project/[slug]`)** — Halaman SSR dinamis per proyek yang menampilkan:
+  - Cover gambar beresolusi penuh dalam bingkai kartu arsitektural.
+  - Deskripsi lengkap, kategori, status pengembangan, daftar *tech stack*, serta tombol menuju **Live Demo** dan **Repositori GitHub**.
+  - Rekomendasi **Proyek Lainnya** di bagian bawah halaman.
+- **Tentang (`/about`) & Kontak (`/contact`)** — Memaparkan filosofi rekayasa MainKode (**Build · Explore · Create**), daftar teknologi inti, keterhubungan dengan ekosistem Nafeka, serta komposer pesan kontak.
+
+### 2. Panel Admin Terproteksi (`/admin`)
+- **Autentikasi Email & Password** — Menggunakan Firebase Authentication khusus Email & Password (tanpa akun Google), dilengkapi alur verifikasi email wajib (`emailVerified`), pembaruan token sesi otomatis (`getIdToken(true)`), dan diagnostik error otorisasi yang informatif.
+- **Manajemen Proyek (CRUD Penuh)** — Tambah, ubah, dan hapus proyek secara langsung ke Cloud Firestore (`slug`, judul, kategori, deskripsi, teknologi, status publikasi `draft`/`published`, status pengembangan `development`/`completed`, toggle `featured`, URL demo, dan URL GitHub).
+- **Upload Gambar Cover Proyek** — Mendukung *drag-and-drop* maupun pemilih file lokal (`JPG`, `PNG`, `WebP`) dengan:
+  - Kompresi dan optimasi ukuran gambar di browser sebelum diunggah.
+  - Endpoint upload terproteksi (`POST /api/upload-cover`) yang memverifikasi token ID Firebase, status admin (`/admins/{uid}` / admin bootstrap), serta validasi *magic bytes* file gambar.
+  - Penyimpanan terisolasi di server dan disajikan publik melalui `GET` / `HEAD /api/covers/[filename]` dengan header `Content-Type`, `Content-Length`, dan `Cache-Control` agar dapat diambil oleh browser maupun crawler media sosial.
+- **Live Project Card Preview** — Simulasi visual secara langsung di `/admin` untuk melihat bagaimana kartu proyek (judul, kategori, cover, status, deskripsi, dan tag teknologi) akan tampil di halaman publik sebelum dipublikasikan ke database.
+- **Keamanan & Kontrol Akses (RBAC)** — Didukung `firestore.rules` dan `firebase-blueprint.json` untuk memisahkan proyek `draft` dari publik, memvalidasi tipe dan panjang setiap field, membatasi akses tulis hanya untuk admin terverifikasi, serta lolos audit `@firebase/eslint-plugin-security-rules`.
+
+### 3. SEO, Meta Tag Dinamis & Social Sharing
+- **Meta Tag Khusus Setiap Proyek (`/project/[slug]`)**:
+  - **Title**: `<title>`, `og:title`, `twitter:title`, dan `itemprop="name"` otomatis memakai **nama proyek**.
+  - **Excerpt / Description**: `<meta name="description">`, `og:description`, `twitter:description`, dan `itemprop="description"` otomatis membentuk **kutipan ringkas (~160 karakter)** dari deskripsi proyek.
+  - **Cover Image**: `og:image`, `og:image:secure_url`, `name="image" property="og:image"`, `og:image:type`, `og:image:width`/`height`, `twitter:image`, dan `itemprop="image"` otomatis memakai **gambar cover proyek** dengan resolusi origin dinamis (`x-forwarded-proto` & `x-forwarded-host`) sehingga pratinjau link di **WhatsApp**, **LinkedIn**, Facebook, X, Telegram, dan Discord tampil akurat.
+  - **Structured Data & Sitemap**: JSON-LD (`WebSite`, `Organization`, dan `CreativeWork`/`SoftwareApplication`), canonical URL, `robots.txt`, serta sitemap XML otomatis melalui `@astrojs/sitemap`.
+- **Panel Berbagi Media Sosial (`ShareButtons.astro`)** — Tersedia di halaman detail proyek dengan tombol utama **WhatsApp** dan **LinkedIn**, didukung kanal **X (Twitter)**, **Facebook**, **Telegram**, **Threads**, tombol **Salin Link**, serta dukungan **Web Share API** (`Lainnya`) pada perangkat yang kompatibel.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology | Purpose |
+| Lapisan | Teknologi | Kegunaan |
 | :--- | :--- | :--- |
-| **Framework** | [Astro 7](https://astro.build/) | Static site generation & component routing |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) | Utility-first styling via `@tailwindcss/vite` |
-| **Language** | [TypeScript](https://www.typescriptlang.org/) | Strict type safety & content schemas |
-| **CMS (Optional)** | [Directus](https://directus.io/) | Headless content API with local fallback |
-| **SEO** | `@astrojs/sitemap` | Automatic sitemap generation (`robots.txt` + OG tags) |
-| **Quality** | `@astrojs/check` | Template, script, and type diagnostics |
+| **Framework** | [Astro 7](https://astro.build/) (`output: 'server'`) | Routing SSR & komponen web performa tinggi |
+| **Runtime Adapter** | `@astrojs/node` (standalone) | Server Node.js produksi & API route upload/cover |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) | Styling utilitas via `@tailwindcss/vite` |
+| **Bahasa** | [TypeScript](https://www.typescriptlang.org/) | Tipe data ketat & skema proyek |
+| **Database & Auth** | [Firebase](https://firebase.google.com/) (Firestore & Auth) | Penyimpanan proyek real-time & autentikasi admin |
+| **Security Linting** | `@firebase/eslint-plugin-security-rules` | Audit otomatis aturan keamanan `firestore.rules` |
+| **SEO & Diagnostics** | `@astrojs/sitemap`, `@astrojs/check` | Sitemap XML, metadata sosial & pengecekan tipe Astro |
 
 ---
 
-## Routes & Architecture
+## Struktur Proyek
 
 ```text
-├── public/                 # Static assets (favicon, og-image.png, robots.txt)
+├── public/                      # Aset statis (favicon, og-image.png, robots.txt)
 ├── src/
-│   ├── components/         # UI building blocks (Hero, Navbar, Footer, ProjectCard, FeaturedProjects)
+│   ├── components/
+│   │   ├── FeaturedProjects.astro # Daftar proyek unggulan di beranda
+│   │   ├── Footer.astro           # Footer navigasi & tautan ekosistem
+│   │   ├── Hero.astro             # Bagian hero beranda
+│   │   ├── Navbar.astro           # Navigasi utama responsif
+│   │   ├── ProjectCard.astro      # Kartu proyek arsitektural dengan preview cover
+│   │   └── ShareButtons.astro     # Tombol share WhatsApp, LinkedIn & medsos lainnya
 │   ├── data/
-│   │   └── projects.ts     # Project TypeScript interface & local fallback catalog
+│   │   └── projects.ts            # Definisi interface TypeScript Project
 │   ├── layouts/
-│   │   └── BaseLayout.astro# Global HTML shell, SEO meta tags, canonical & OG headers
+│   │   └── BaseLayout.astro       # Shell HTML global, meta SEO, Open Graph & JSON-LD
 │   ├── lib/
-│   │   └── directus.ts     # Directus API client with graceful fallback handling
+│   │   ├── cover-storage.ts       # Validasi magic bytes, auth server & path storage cover
+│   │   ├── firebase.ts            # Inisialisasi Firebase SDK, Firestore & Auth
+│   │   └── projects.ts            # Query Firestore proyek published & lookup by slug
 │   ├── pages/
-│   │   ├── index.astro     # Homepage (Hero + Featured Projects)
-│   │   ├── about.astro     # Studio philosophy (Build, Explore, Create) & tech stack
-│   │   ├── contact.astro   # Contact details & mailto message composer
+│   │   ├── index.astro            # Beranda
+│   │   ├── about.astro            # Profil studio, prinsip & tech stack
+│   │   ├── contact.astro          # Informasi kontak & penyusun email
+│   │   ├── admin.astro            # Dashboard admin, upload cover & live card preview
 │   │   ├── projects/
-│   │   │   └── index.astro # Filterable project directory
-│   │   └── project/
-│   │       └── [slug].astro# Static-generated project detail pages
+│   │   │   └── index.astro        # Katalog proyek dengan filter interaktif
+│   │   ├── project/
+│   │   │   └── [slug].astro       # Detail proyek SSR, meta dinamis & share panel
+│   │   └── api/
+│   │       ├── upload-cover.ts    # POST endpoint terautentikasi untuk upload cover
+│   │       └── covers/
+│   │           └── [filename].ts  # GET & HEAD endpoint publik penyaji gambar cover
 │   └── styles/
-│       └── global.css      # Tailwind v4 entry, grid patterns & reduced-motion rules
-├── .env.example            # Environment variable template
-├── astro.config.mjs        # Astro, Vite, Tailwind & sitemap configuration
-└── package.json            # Dependencies and npm scripts
+│       └── global.css             # Entry Tailwind v4, pola grid & aturan aksesibilitas
+├── .env.example                   # Contoh variabel lingkungan opsional
+├── .gitignore                     # Mengabaikan build artifacts, env & firebase-applet-config.json
+├── astro.config.mjs               # Konfigurasi Astro SSR, Node adapter, Tailwind & sitemap
+├── firebase-blueprint.json        # Skema entitas Project & AdminUser
+├── firestore.rules                # Aturan keamanan produksi Cloud Firestore
+└── package.json                   # Dependensi dan skrip npm
 ```
 
 ---
 
-## Getting Started
+## Skema Data Firestore
 
-### Prerequisites
+Mengacu pada `firebase-blueprint.json`:
 
-- **Node.js** `>= 22.0.0` (tested on `v22.23.x`)
-- **npm** (included with Node.js)
+### Koleksi `/projects/{projectId}`
 
-### 1. Install Dependencies
+| Field | Tipe | Deskripsi |
+| :--- | :--- | :--- |
+| `slug` | `string` | Identifier unik URL-safe untuk ID dokumen & route `/project/[slug]` |
+| `title` | `string` | Judul tampilan proyek (dipakai juga sebagai meta title) |
+| `category` | `string` | Kategori proyek (mis. `Web Development`, `Company Profile`) |
+| `description` | `string` | Deskripsi lengkap proyek (otomatis diringkas untuk meta description) |
+| `coverUrl` | `string` | URL / path gambar cover proyek (`/api/covers/...` atau HTTPS) |
+| `technologies` | `string[]` | Daftar teknologi yang digunakan (maksimal 15 item) |
+| `featured` | `boolean` | Menentukan apakah proyek tampil di bagian unggulan beranda |
+| `status` | `'draft' \| 'published'` | Status visibilitas publikasi di CMS |
+| `developmentStatus` | `'development' \| 'completed'` | Status progres pengerjaan proyek |
+| `demoUrl` | `string?` | Tautan opsional menuju aplikasi live |
+| `githubUrl` | `string?` | Tautan opsional menuju repositori GitHub |
+| `authorId` | `string` | UID admin pembuat proyek |
+| `createdAt` | `timestamp` | Waktu pembuatan dokumen di server |
+| `updatedAt` | `timestamp` | Waktu pembaruan terakhir di server |
+
+### Koleksi `/admins/{adminId}`
+
+Menyimpan metadata role administrator (`email`, `role: "admin"`, `createdAt`) berdasarkan UID Firebase Authentication.
+
+---
+
+## Memulai Pengembangan Lokal
+
+### Prasyarat
+- **Node.js** `>= 22.0.0`
+- **npm** (bawaan Node.js)
+- Proyek **Firebase** dengan **Cloud Firestore** dan **Firebase Authentication (Email/Password)** aktif
+
+### 1. Instal Dependensi
 
 ```bash
 npm install
 ```
 
-### 2. Configure Environment (Optional)
+### 2. Konfigurasi Firebase & Environment
 
-Copy `.env.example` to `.env` if you want to connect a live Directus CMS instance:
+Pastikan file `firebase-applet-config.json` tersedia di root proyek (file ini otomatis diabaikan oleh `.gitignore` agar kredensial konfigurasi tidak ikut ter-commit ke repositori):
+
+```json
+{
+  "projectId": "your-firebase-project-id",
+  "appId": "your-app-id",
+  "apiKey": "your-web-api-key",
+  "authDomain": "your-project.firebaseapp.com",
+  "firestoreDatabaseId": "your-firestore-database-id",
+  "storageBucket": "your-project.firebasestorage.app",
+  "messagingSenderId": "your-sender-id"
+}
+```
+
+Jika ingin menentukan URL kanonik default secara eksplisit, salin `.env.example` ke `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
 ```env
-DIRECTUS_URL=https://your-directus-instance.example.com
-DIRECTUS_TOKEN=your_static_access_token
+PUBLIC_SITE_URL=https://mainkode.nafeka.my.id
 ```
 
-> **Note:** If `DIRECTUS_URL` or `DIRECTUS_TOKEN` is omitted, the app automatically loads the built-in catalog from `src/data/projects.ts` with zero extra setup.
-
-### 3. Start the Development Server
+### 3. Jalankan Server Pengembangan
 
 ```bash
 npm run dev
 ```
 
-The site will be available at **`http://localhost:3000`**.
+Aplikasi akan berjalan pada **`http://localhost:3000`**.
 
 ---
 
-## Available Scripts
+## Daftar Skrip
 
-| Command | Description |
+| Perintah | Deskripsi |
 | :--- | :--- |
-| `npm run dev` | Starts the Astro dev server on `0.0.0.0:3000` |
-| `npm run build` | Builds the production static site and sitemap into `dist/` |
-| `npm run preview` | Serves the production `dist/` build locally on port `3000` |
-| `npm run start` | Alias for `npm run preview` |
-| `npm run lint` | Runs `astro check` across `.astro` and `.ts` files |
+| `npm run dev` | Menjalankan server pengembangan Astro SSR di `0.0.0.0:3000` |
+| `npm run build` | Membangun aplikasi SSR produksi (`dist/server` & `dist/client`) beserta sitemap |
+| `npm run start` | Menjalankan build produksi Node.js pada port `3000` |
+| `npm run preview` | Menjalankan preview lokal hasil build Astro |
+| `npm run lint` | Menjalankan `astro check` di seluruh file `.astro` dan `.ts` |
 
 ---
 
-## Directus Collection Schema
+## Ekosistem Nafeka
 
-When using Directus (`src/lib/directus.ts`), the integration queries the `mainkode_projects` collection filtered by `status = published` with the following fields:
+MainKode merupakan bagian dari jaringan platform digital di bawah naungan **Nafeka**:
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `title` | `string` | Project display title |
-| `slug` | `string` | URL slug used for `/project/[slug]` |
-| `category` | `string \| null` | Project category (defaults to `Web Development`) |
-| `description` | `string \| null` | Concise project overview |
-| `technologies` | `string[] \| null` | List of technologies rendered as stack tags |
-| `featured` | `boolean \| null` | Whether to show on the homepage |
-| `status` | `'draft' \| 'published'` | CMS publication state |
-| `development_status` | `'development' \| 'completed' \| null` | Displayed build lifecycle status |
-| `live_url` | `string \| null` | Optional live demo URL |
-| `github_url` | `string \| null` | Optional repository URL |
+- **[Nafeka](https://nafeka.my.id/)** — Hub utama merek dan layanan digital
+- **[MainKode](https://mainkode.nafeka.my.id/)** — Portofolio developer dan showcase proyek
+- **[KataKode](https://blog.nafeka.my.id/)** — Platform publikasi tulisan dan catatan teknis
 
 ---
 
-## Nafeka Ecosystem
+## Kontak & Kontribusi
 
-MainKode is part of a connected set of digital platforms under **Nafeka**:
-
-- **[Nafeka](https://nafeka.my.id/)** — Brand hub and digital services presence
-- **[MainKode](https://mainkode.nafeka.my.id/)** — Developer portfolio and project showcase
-- **[KataKode](https://blog.nafeka.my.id/)** — Technical writing and publishing platform
-
----
-
-## Contact & Contributing
-
-Contributions, feedback, and collaboration inquiries are always welcome:
+Kontribusi, masukan, dan peluang kolaborasi selalu terbuka:
 
 - **Email:** [mainkode4@gmail.com](mailto:mainkode4@gmail.com)
 - **GitHub:** [@MainKode-Indonesia](https://github.com/MainKode-Indonesia)
 
-Please run `npm run lint` and `npm run build` before submitting changes.
+Pastikan `npm run lint` dan `npm run build` berjalan tanpa error sebelum mengajukan perubahan.
 
 ---
 
